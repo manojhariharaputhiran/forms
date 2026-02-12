@@ -1,1 +1,113 @@
-<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>Email Collection Form</title>\n</head>\n<body>\n    <h1>Subscribe to Our Newsletter</h1>\n    <form id="emailForm">\n        <label for="email">Email:</label>\n        <input type="email" id="email" name="email" required>\n        <button type="submit">Submit</button>\n    </form>\n    <script>\n        document.getElementById('emailForm').onsubmit = function(event) {\n            event.preventDefault();\n            var email = document.getElementById('email').value;\n            fetch('https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec', {\n                method: 'POST',\n                body: JSON.stringify({email: email}),\n                headers: {\n                    'Content-Type': 'application/json'\n                }\n            }).then(response => {\n                if (response.ok) {\n                    alert('Email submitted successfully!');\n                } else {\n                    alert('Error submitting email.');\n                }\n            });\n        };\n    <\/script>\n</body>\n</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Collection Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #6a5acd, #b0e0e6);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        input[type="email"] {
+            padding: 10px;
+            margin: 10px;
+            width: 80%;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px;
+            background: #8a2be2;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #7b68ee;
+        }
+        #emailList {
+            margin-top: 20px;
+            text-align: left;
+        }
+        .email-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 5px 0;
+        }
+        .remove-btn {
+            background: red;
+            border: none;
+            padding: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Email Collection Form</h1>
+    <form id="emailForm">
+        <input type="email" id="emailInput" placeholder="Enter your email" required>
+        <button type="submit">Add Email</button>
+    </form>
+    <div id="emailList"></div>
+
+    <script>
+        const emailListContainer = document.getElementById('emailList');
+        const emailForm = document.getElementById('emailForm');
+        const emailInput = document.getElementById('emailInput');
+        
+        let emailList = [];
+
+        emailForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const email = emailInput.value.trim();
+
+            if (validateEmail(email)) {
+                if (!emailList.includes(email)) {
+                    emailList.push(email);
+                    updateEmailList();
+                    sendToGoogleSheets(email); // Placeholder for Google Sheets integration
+                } else {
+                    alert('This email is already in the list.');
+                }
+            } else {
+                alert('Please enter a valid email address.');
+            }
+            emailInput.value = '';
+        });
+
+        function validateEmail(email) {
+            const re = /^[^\\s@]+@[^\\s@]+\.[^\\s@]+$/;
+            return re.test(email);
+        }
+
+        function updateEmailList() {
+            emailListContainer.innerHTML = '';
+            emailList.forEach((email, index) => {
+                const emailItem = document.createElement('div');
+                emailItem.className = 'email-item';
+                emailItem.innerHTML = `${email} <button class=\"remove-btn\" onclick=\"removeEmail(${index})\">Remove</button>`;
+                emailListContainer.appendChild(emailItem);
+            });
+        }
+
+        function removeEmail(index) {
+            emailList.splice(index, 1);
+            updateEmailList();
+        }
+
+        function sendToGoogleSheets(email) {
+            // Logic to send email to Google Sheets
+            console.log(`Email sent to Google Sheets: ${email}`);
+        }
+    </script>
+</body>
+</html>
